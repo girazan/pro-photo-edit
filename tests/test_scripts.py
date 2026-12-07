@@ -250,6 +250,75 @@ class SheetTests(TmpCase):
         self.assertGreater(Image.open(b).width, Image.open(a).width)
 
 
+try:
+    import cv2
+    import numpy
+    HAVE_CV2 = True
+except ImportError:
+    HAVE_CV2 = False
+
+
+def gradient_image(w=300, h=200):
+    im = Image.new('RGB', (w, h))
+    im.putdata([(100 + x // 6, 110 + y // 8, 120) for y in range(h) for x in range(w)])
+    return im
+
+
+@unittest.skipUnless(HAVE_CV2, 'needs OpenCV and numpy')
+class HealTests(TmpCase):
+    def heal(self, im, *args, **save):
+        src = self.tmp / 'in.jpg'
+        im.save(src, quality=95, **save)
+        out = self.tmp / 'out.jpg'
+        r = run(SCRIPTS / 'heal.py', src, out, *args)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return Image.open(out)
+
+    def region_max(self, im, box):
+        return max(max(p) for p in Image.eval(im, lambda v: v).crop(box).getdata())
+
+    def test_dot_on_gradient_is_healed(self):
+        im = gradient_image()
+        ImageDraw.Draw(im).ellipse((140, 90, 160, 110), fill=(255, 255, 255))
+        out = self.heal(im, 'e:0.5,0.5,0.045,0.07')
+        ref = gradient_image()
+        for box in ((130, 80, 170, 120),):
+            self.assertLess(self.region_max(out, box), self.region_max(ref, box) + 12)
+
+    def test_exif_survives(self):
+        exif = Image.Exif()
+        exif[0x010F] = 'TestMaker'
+        out = self.heal(gradient_image(), 'e:0.5,0.5,0.05,0.05', exif=exif.tobytes())
+        self.assertEqual(out.getexif().get(0x010F), 'TestMaker')
+
+    def test_polygon_and_polyline(self):
+        im = gradient_image()
+        d = ImageDraw.Draw(im)
+        d.polygon([(60, 40), (90, 40), (90, 70), (60, 70)], fill=(255, 255, 255))
+        d.line([(120, 150), (260, 120)], fill=(255, 255, 255), width=6)
+        out = self.heal(im, 'p:0.2,0.2,0.3,0.2,0.3,0.35,0.2,0.35', 'l:0.03,0.4,0.75,0.867,0.6', '--grow', 4)
+        ref = gradient_image()
+        for box in ((55, 35, 95, 75), (150, 120, 230, 140)):
+            self.assertLess(self.region_max(out, box), self.region_max(ref, box) + 12)
+
+    def test_edge_keeps_step_straight(self):
+        im = Image.new('RGB', (300, 200))
+        im.putdata([(60, 60, 60) if y < 100 else (180, 180, 180) for y in range(200) for x in range(300)])
+        ImageDraw.Draw(im).ellipse((135, 85, 165, 115), fill=(255, 0, 0))
+        out = self.heal(im, 'e:0.5,0.5,0.07,0.09', '--edge', '0,0.5,1,0.5', '--scale', '1')
+        edges = []
+        for x in (120, 135, 150, 165, 180):
+            col = [out.getpixel((x, y))[1] for y in range(200)]
+            edges.append(next(y for y in range(50, 150) if col[y] >= 120))
+        self.assertLessEqual(max(edges) - min(edges), 1, edges)
+
+
+class HealMissingTests(unittest.TestCase):
+    def test_usage_without_args_exits_nonzero(self):
+        r = run(SCRIPTS / 'heal.py')
+        self.assertNotEqual(r.returncode, 0)
+
+
 class DoctorTests(unittest.TestCase):
     def test_reports_and_exits_zero(self):
         r = run(SCRIPTS / 'doctor.py')
