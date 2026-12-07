@@ -1,0 +1,14 @@
+{
+  "name": "pro-photo-edit",
+  "owner": {
+    "name": "girazan"
+  },
+  "description": "A professional photo editor's workflow for Claude Code: fix real faults, compose crop versions, never touch originals.",
+  "plugins": [
+    {
+      "name": "pro-photo-edit",
+      "source": "./",
+      "description": "A professional photo editor's workflow as a Claude Code skill: fix real faults, compose crop versions, never touch originals."
+    }
+  ]
+}

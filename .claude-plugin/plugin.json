@@ -1,0 +1,9 @@
+{
+  "name": "pro-photo-edit",
+  "version": "0.2.1",
+  "description": "Edit photos the way a professional photo editor does: read each photo, fix only what pulls the eye from the subject, every change a JSON recipe with its reason, previews and before/after sheets for approval, plus composed crop versions.",
+  "author": { "name": "girazan" },
+  "repository": "https://github.com/girazan/pro-photo-edit",
+  "license": "MIT",
+  "keywords": ["photo", "photography", "image-editing", "wedding", "composition", "skill"]
+}
