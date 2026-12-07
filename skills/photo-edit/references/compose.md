@@ -36,6 +36,10 @@ The moment still wins: a centred, "wrong" frame with a real tear beats a perfect
 - The moment: a glance, a laugh or a hand that is off the line but is the point. Keep it, whatever the grid says.
 - A cut line or a clean edge forces the box off the grid: the cut line wins, because a cut wrist hurts more than a
   face a few percent off a third.
+- Most photos earn no extra version. Across a set, about 1 in 6 earns one (a black and white, a tight crop, a
+  1x1 or 16x9); more than that dilutes the strong ones.
+- If the set's README says where a version belongs (for example 4x5 cuts made in a separate social-media folder),
+  make it there, not next to the originals.
 - The shape of the subject (a group, a long gown) does not fit the aspect: pick another aspect, or make no version.
 - A version would throw away more than about a quarter of the frame to reach its aspect: skip it and say so;
   context and resolution are worth more than one more version.

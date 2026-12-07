@@ -36,7 +36,8 @@ when it is the brightest thing. Foreground blur from shooting through leaves, a 
      (for example -1.5 on half a lamp globe).
    - Decor in symmetric pairs (two lamps, two flower stands): removing or cropping one breaks the balance. Leave both.
 3. **The face.** Is the main face at least as bright as what's around it? A face in shadow next to a lit
-   background loses. Fix: a soft local lift of the face (`local`, +0.2 to +0.5 stop).
+   background loses. Fix: a soft local lift of the face (`local`, +0.2 to +0.7 stop; up to +1.0 when the face is
+   clearly lost). Judge it at the size it will be seen: a face that reads at full size can go flat on a phone.
 4. **Skin.** A reflection from a coloured wall or cloth can tint skin green, magenta or orange. Fix: `skin`
    (saturation or hue for skin tones only), or `wb` if the whole photo has the cast.
 5. **Bright edges.** A large bright area away from the subject (a white sofa, a window, a lit wall) competes with
@@ -61,5 +62,7 @@ when it is the brightest thing. Foreground blur from shooting through leaves, a 
 - A fix that needs a heavy crop, cuts hands or loses the shape is worse than the fault: leave it and say why.
 - A strong moment may earn an extra version: black and white (`versions.bw`) when the emotion carries more than
   the colour, a tight crop when a detail (hands, rings, a tear) is the story. Extra crops are compose mode.
+- Look at every candidate twice: at full size for faults, and at phone size (about 400px wide) for what a guest
+  will actually see.
 - After rendering, look again from step 1. The eye should now go to the subject first.
 - A photo left as is still gets a spec with a "why": "level, edges clean, face lit" is an answer.
