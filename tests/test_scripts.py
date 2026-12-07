@@ -341,5 +341,26 @@ class DoctorTests(unittest.TestCase):
         self.assertIn('not found', r.stdout)
 
 
+class DocsTests(unittest.TestCase):
+    def text(self, *parts):
+        return ROOT.joinpath(*parts).read_text()
+
+    def test_heal_is_documented(self):
+        skill = ROOT / 'skills' / 'photo-edit'
+        self.assertIn('"heal"', (skill / 'references' / 'spec.md').read_text())
+        self.assertIn('heal.py', (SCRIPTS / 'edit.py').read_text().split('"""')[1])
+        self.assertIn('Heal or not', (skill / 'references' / 'read.md').read_text())
+        self.assertIn('heal.py', (skill / 'SKILL.md').read_text())
+        self.assertIn('heal.py', self.text('README.md'))
+
+    def test_skill_md_stays_short(self):
+        n = len((ROOT / 'skills' / 'photo-edit' / 'SKILL.md').read_text().splitlines())
+        self.assertLessEqual(n, 120)
+
+    def test_plugin_version(self):
+        meta = json.loads(self.text('.claude-plugin', 'plugin.json'))
+        self.assertEqual(meta['version'], '0.3.0')
+
+
 if __name__ == '__main__':
     unittest.main()

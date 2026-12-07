@@ -14,8 +14,9 @@ you: "make day 2 look better"
  4. measures a tilt instead of guessing (TRUST / DON'T TRUST verdict)
  5. writes each fix as a small JSON recipe with its reason
  6. renders 1000px previews and looks again
- 7. hands you a before/after sheet, the photos left as is (with reasons), and anything that needs a tool you lack
- 8. renders full size, EXIF kept, only after you approve
+ 7. heals what a patch cannot hide (a bulb, a socket and cable on a smooth wall) with OpenCV, checked at 100% and phone size
+ 8. hands you a before/after sheet, the photos left as is (with reasons), and anything that needs a tool you lack
+ 9. renders full size, EXIF kept, only after you approve
 ```
 
 Originals are never touched. Every edit is a recipe, so it can be redone, changed or undone.
@@ -50,6 +51,8 @@ Claude Code, as a plugin:
 
 Python 3 and Pillow (`pip install pillow`). That covers every step of both modes.
 
+`heal.py` additionally needs OpenCV and numpy (install steps for a venv and for NixOS: `skills/photo-edit/references/tools.md`).
+
 Optional tools add more: G'MIC (film looks, LUTs, denoise), darktable-cli (one grade across a set, RAW files),
 OpenCV (inpainting), Real-ESRGAN (upscaling), exiftool (metadata). Run
 `python3 skills/photo-edit/scripts/doctor.py` to see what you have and the install command for your system.
@@ -60,6 +63,7 @@ The skill asks before installing anything and hands you any command that needs a
 | Script | Does |
 |---|---|
 | `edit.py <photo> <spec.json> <outdir> [--preview] [--suffix NAME]` | renders a recipe: rotate, crop, exposure, white balance, skin, local lift or darken, edge burn (oval or band), patch, versions |
+| `heal.py <in> <out> [options] SHAPE...` | inpaints small objects on smooth or out-of-focus surrounds (ellipse, polygon, cable polyline, mask image; `--edge`, `--smooth`, `--haze`); keeps EXIF and ICC; runs after `edit.py`, needs OpenCV |
 | `sheet.py grid / ba / zoom / read / overlay` | thumbnail sheets, before/after sheets, zooms with a coordinate ruler, composition guide overlays |
 | `tilt.py <photo> h\|v x0 y0 x1 y1 [--debug out.jpg]` | measures one straight edge, both halves, and gives a TRUST verdict |
 | `doctor.py` | reports installed and missing tools, never installs |

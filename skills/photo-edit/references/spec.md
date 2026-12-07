@@ -35,10 +35,33 @@ The spec is a JSON object (every key optional; always add "why"):
            an object cut by the edge.
   versions {"bw": true, "tight": [x0,y0,x1,y1], "4x5": [...], "16x9": [...], "1x1": [...]}  extra files from the edited
            master; the boxes are fractions of the master. Guides from compose.md apply to these crops only.
+A "heal" entry is run by heal.py on the edited master afterwards; edit.py ignores it (see references/spec.md).
 Writes <outdir>/NNN-edit.jpg (or NNN-NAME.jpg) and NNN-<version>.jpg.
 A master file is written only when the spec fixes something: a spec with only "versions" writes just the versions
 (no fix, no -edit file), and a spec with only "why" writes nothing.
 ```
+
+## The "heal" entry (run by heal.py, not by edit.py)
+
+```
+"heal": {"source": "<master.jpg>", "shapes": ["e:0.78,0.23,0.035,0.022"], "options": ["--smooth", "20"], "why": "..."}
+```
+
+- `source`: the edited master that edit.py wrote (heal.py works on that frame, after rotate and crop).
+- `shapes`: heal.py shape arguments, all in fractions of that frame: `e:cx,cy,rx,ry` ellipse, `p:x,y,x,y,...` polygon,
+  `l:t,x,y,x,y,...` polyline `t` thick (fraction of the width, for cables), `m:mask.png` a mask image.
+- `options`: the other heal.py flags as separate list items (`--edge`, `--smooth`, `--haze`, `--grow`, `--scale`...);
+  `python3 -I scripts/heal.py` documents each.
+- `why`: what the object is, what surrounds it, and why a heal and not a patch.
+
+The run, after edit.py and before the review sheet (the interpreter must have OpenCV, see tools.md):
+
+```
+python3 -I scripts/heal.py <master.jpg> <healed.jpg> <options...> <shapes...>
+python3 -I scripts/heal.py <master.jpg> mask-check.jpg --show-mask mask-check.jpg <shapes...>   # check the hole first
+```
+
+edit.py never runs it and ignores the key. Say in the handover which sizes the heal is clean at.
 
 ## Examples
 
@@ -52,6 +75,8 @@ A master file is written only when the spec fixes something: a spec with only "v
 {"patch": [{"from": [0.20, 0.12, 0.06, 0.09], "to": [0.31, 0.15]}], "why": "Socket on the clean wall; the from box is clean wall of the same tone, about 1.5x the socket."}
 {"patch": [{"from": [0.10, 0.30, 0.06, 0.09], "to": [-0.02, 0.33]}], "why": "Cable cut by the left edge: 'to' reaches past the frame edge so the cable end is covered."}
 {"crop": [0.0, 0.0, 1.0, 0.9], "versions": {"4x5": [0.0, 0.05, 0.8, 1.0]}, "why": "Compose mode: an Instagram 4x5 of the couple, guides from compose.md checked on the overlay."}
+{"heal": {"source": "photo-edit.jpg", "shapes": ["e:0.78,0.233,0.035,0.022"], "options": [], "why": "Bare bulb with its halo on a smooth out-of-focus wall; one ellipse covers bulb and fringe."}, "why": "Bulb on a blurred wall, no clean source for a patch."}
+{"heal": {"source": "photo-edit.jpg", "shapes": ["p:0.18,0.37,0.22,0.37,0.22,0.44,0.18,0.44", "l:0.012,0.2,0.37,0.19,0.36,0.0,0.65"], "options": ["--smooth", "20"], "why": "Socket and its cable on a smooth blurred wall."}, "why": "Socket and cable run down the wall."}
 {"why": "Left as is: level, clean edges, face well lit."}
 ```
 

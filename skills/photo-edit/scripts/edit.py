@@ -29,6 +29,7 @@ The spec is a JSON object (every key optional; always add "why"):
            an object cut by the edge.
   versions {"bw": true, "tight": [x0,y0,x1,y1], "4x5": [...], "16x9": [...], "1x1": [...]}  extra files from the edited
            master; the boxes are fractions of the master. Guides from compose.md apply to these crops only.
+A "heal" entry is run by heal.py on the edited master afterwards; edit.py ignores it (see references/spec.md).
 Writes <outdir>/NNN-edit.jpg (or NNN-NAME.jpg) and NNN-<version>.jpg. A master file is written only when the spec fixes
 something: a spec with only "versions" writes just the versions (no fix, no -edit file), and a spec with only "why"
 writes nothing.

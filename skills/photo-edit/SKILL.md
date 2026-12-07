@@ -1,6 +1,6 @@
 ---
 name: photo-edit
-description: Edit photos the way a professional photo editor does - read each photo, find what pulls the eye away from the subject, and fix only that (tilt, edge distractions, a face lost in shadow, a skin colour cast, a bright edge, a small object to paint out), writing every change as a small JSON spec with its reason, rendering previews and a before/after sheet for approval. Can also compose extra crop versions (tight, 4x5, 16x9, 1x1) with composition guides. Use whenever someone wants photos straightened, cropped, levelled, lightened, colour-fixed, retouched, made better, or reviewed for edits - wedding, event, portrait, family or travel sets, one photo or a whole folder - even when they don't say "edit" ("this face is too dark", "make day 2 look better", "what would a pro fix here?", "make an Instagram crop").
+description: Edit photos the way a professional photo editor does - read each photo, find what pulls the eye away from the subject, and fix only that (tilt, edge distractions, a face lost in shadow, a skin colour cast, a bright edge, a small object to paint out or heal), writing every change as a small JSON spec with its reason, rendering previews and a before/after sheet for approval. Can also compose extra crop versions (tight, 4x5, 16x9, 1x1) with composition guides. Use whenever someone wants photos straightened, cropped, levelled, lightened, colour-fixed, retouched, made better, or reviewed for edits - wedding, event, portrait, family or travel sets, one photo or a whole folder - even when they don't say "edit" ("this face is too dark", "make day 2 look better", "what would a pro fix here?", "make an Instagram crop").
 ---
 
 # photo-edit
@@ -46,18 +46,22 @@ The skill works on any photo set. The moment always wins over any rule written h
 6. **Render a preview:** `python3 -I scripts/edit.py <original> <spec> <preview-dir> --preview`, then look at it.
    Does the fix show? Did it create a new problem (a halo, a cut limb, a rim round a patch, a lost watermark)?
    Trials use `--suffix NAME` so they never overwrite the real edit. Adjust and re-render, or reject the trial.
-7. **Review sheet:** `python3 -I scripts/sheet.py ba <out.jpg> <orig1> <edit1> ... [--labels a,b]`.
+7. **Heal**, only when read.md's "Heal or not" says so: `python3 -I scripts/heal.py <master> <healed> <options> <shapes>`
+   on the master edit.py wrote (needs OpenCV; `references/tools.md`). Check `--show-mask` first, then look at the
+   result at 100% and at phone size, and note which sizes it is clean at. The spec's `"heal"` entry records it.
+8. **Review sheet:** `python3 -I scripts/sheet.py ba <out.jpg> <orig1> <edit1> ... [--labels a,b]`.
    Hand it over with the lists below, then wait for approval.
-8. **Full size**, only after approval: `edit.py` without `--preview`, into the folder the owner names.
+9. **Full size**, only after approval: `edit.py` without `--preview`, then `heal.py` again on that master, into the folder the owner names.
 
 ## Handover
 
 A handover covers every photo looked at, including when nothing was edited (then there is no sheet, only the lists):
-- **Edited**: photo, what changed, why (from the specs), beside the before/after sheet.
+- **Edited**: photo, what changed, why (from the specs), beside the before/after sheet. Each heal lists the size it
+  is clean at (100%, phone size, or both).
 - **Left as is**: a text list, with the reason from each spec ("level, clean edges"). Listed, not shown.
 - **Rejected trials**: what was tried, why it was dropped.
-- **Needs a tool we don't have**: faults the bundled scripts cannot fix (inpainting a bare bulb with no clean
-  source, denoise, upscaling), apart from the left-as-is list, with the tool from `references/tools.md`.
+- **Needs a tool we don't have**: faults the bundled scripts cannot fix (a heal on a sharp pattern or a carpet,
+  denoise, upscaling), apart from the left-as-is list, with the tool from `references/tools.md`.
 - **Compose mode**: each extra crop with its overlay picture.
 
 ## Restraint
@@ -68,7 +72,7 @@ unless the set's rules ask otherwise. When two fixes are possible, pick the one 
 
 ## Reference files
 
-- `references/read.md`: how to read a photo and the faults to check - read it before step 3 on a new set.
+- `references/read.md`: how to read a photo, the faults to check, and when to heal - read it before step 3 on a new set.
 - `references/spec.md`: every spec key with examples - read it before writing the first spec.
 - `references/compose.md`: the crop procedure for compose mode.
 - `references/principles.md`: the principles behind both; open it to explain a choice.

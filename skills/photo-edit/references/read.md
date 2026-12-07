@@ -54,8 +54,34 @@ when it is the brightest thing. Foreground blur from shooting through leaves, a 
      means the box is too small (grow it, or add a second patch).
    - A bright object with no clean source of the same tone nearby, or one that is part of the scene's light (a lit
      lamp, a candle glow): darken it with `local` and negative stops instead of patching.
-   - Leave anything that would need inventing detail (a person, a pattern, a bulb with no clean source around it).
-     Put it on the "needs a tool we don't have" list (inpainting), apart from the photos left as is.
+   - A small object with no clean source on a smooth or out-of-focus surround: see "Heal or not" below.
+   - Leave anything that would need inventing detail (a person, a pattern, a sharp carpet).
+     Put it on the "needs a tool we don't have" list, apart from the photos left as is.
+
+## Heal or not
+For an object that needs more than a patch can hide, choose in this order and stop at the first that fits:
+1. **Patch**: a clean source of the same tone and light nearby (`patch`).
+2. **Local darken**: the object is part of the scene's light (a lit lamp, a candle glow), or no clean source exists
+   and a darker version is acceptable (`local`, negative stops).
+3. **Heal** (`heal.py`): the surround is smooth or out of focus (a wall, bokeh, sky, a plain floor) and the object is
+   small. Mask the object plus its halo or shadow; check the mask with `--show-mask` first.
+4. **Skip and flag**: a sharp pattern, a carpet, text, people, or anything wider than about 10% of the frame. Rebuilding
+   detail is invention. List it under "needs a tool we don't have".
+
+Options, as the surround asks for them:
+- `--edge x0,y0,x1,y1`: a straight edge (a sofa top, a skirting board) runs through the hole. Measure two points on it
+  at zoom; each side is then filled only from its own side. `--edge-band PX` copies the edge's own profile across.
+- `--smooth PX`: a big hole in bokeh; no streaks, no texture.
+- `--haze SIGMA`: a translucent cast (an out-of-focus thing in front of the lens): the cast is subtracted and the detail
+  stays. It can darken the area; look for that. Add `--haze-l` only if lightness is off too.
+- `--grow PX` widens the mask for halos; `--scale 1` for thin objects on fine texture.
+
+What to expect: a bulb or a socket and cable on a blurred or plain wall heal cleanly. A head behind a sofa top heals
+with `--edge` and `--smooth` but can leave a soft flat patch at 100% while being invisible at phone size. A cable on a
+tiled floor leaves smears: skip it, or say it is clean at phone size only.
+
+Always look at the result at 100% (`sheet.py zoom`) AND at phone size (about 400px wide), and say which sizes the heal
+is clean at ("clean at both", "clean at phone size, soft patch at 100%"). A heal clean at neither is rejected.
 
 ## 3. Decide
 - One or two fixes per photo is normal; four means you are fighting the photo, so stop.
