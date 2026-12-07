@@ -91,10 +91,12 @@ class EditTests(TmpCase):
         res = Image.open(out / '001-edit.jpg').convert('L')
         self.assertLess(res.getpixel((2, 2)), res.getpixel((150, 100)))
 
-    def test_versions_only_spec_writes_master(self):
-        _, out = self.render(noise_image(), {'versions': {'tight': [0.1, 0.1, 0.6, 0.7]}, 'why': 'x'})
-        self.assertTrue((out / '001-edit.jpg').exists())
+    def test_versions_only_spec_writes_versions_but_no_master(self):
+        # no fix, no -edit file: an -edit identical to the original would claim a fix that was never made
+        _, out = self.render(noise_image(), {'versions': {'tight': [0.1, 0.1, 0.6, 0.7], 'bw': True}, 'why': 'x'})
+        self.assertFalse((out / '001-edit.jpg').exists())
         self.assertTrue((out / '001-tight.jpg').exists())
+        self.assertTrue((out / '001-bw.jpg').exists())
 
     def test_why_only_spec_writes_nothing(self):
         _, out = self.render(noise_image(), {'why': 'left as is'})

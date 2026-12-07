@@ -36,7 +36,8 @@ The spec is a JSON object (every key optional; always add "why"):
   versions {"bw": true, "tight": [x0,y0,x1,y1], "4x5": [...], "16x9": [...], "1x1": [...]}  extra files from the edited
            master; the boxes are fractions of the master. Guides from compose.md apply to these crops only.
 Writes <outdir>/NNN-edit.jpg (or NNN-NAME.jpg) and NNN-<version>.jpg.
-A spec with "versions" always writes the master too (the versions come from it); a spec with only "why" writes nothing.
+A master file is written only when the spec fixes something: a spec with only "versions" writes just the versions
+(no fix, no -edit file), and a spec with only "why" writes nothing.
 ```
 
 ## Examples

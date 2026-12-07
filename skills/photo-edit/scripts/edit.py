@@ -29,8 +29,9 @@ The spec is a JSON object (every key optional; always add "why"):
            an object cut by the edge.
   versions {"bw": true, "tight": [x0,y0,x1,y1], "4x5": [...], "16x9": [...], "1x1": [...]}  extra files from the edited
            master; the boxes are fractions of the master. Guides from compose.md apply to these crops only.
-Writes <outdir>/NNN-edit.jpg (or NNN-NAME.jpg) and NNN-<version>.jpg. A spec with "versions" always writes the master too
-(the versions come from it); a spec with only "why" writes nothing.
+Writes <outdir>/NNN-edit.jpg (or NNN-NAME.jpg) and NNN-<version>.jpg. A master file is written only when the spec fixes
+something: a spec with only "versions" writes just the versions (no fix, no -edit file), and a spec with only "why"
+writes nothing.
 """
 import sys, json, math, pathlib, argparse
 from PIL import Image, ImageOps, ImageDraw, ImageFilter, ImageChops
@@ -109,7 +110,7 @@ def main():
     m = edit(im, spec); fit = (lambda x: x.thumbnail((1000, 1000)) or x) if prev else (lambda x: x)
     exif = None if prev else Image.open(src).info.get('exif')
     save = lambda x, n: fit(x).save(out / f'{k}-{n}.jpg', quality=88 if prev else 95, **({'exif': exif} if exif else {}))
-    if any(k in spec for k in ('rotate', 'crop', 'exposure', 'wb', 'skin', 'local', 'burn', 'patch', 'versions')): save(m.copy(), a.suffix)
+    if any(k in spec for k in ('rotate', 'crop', 'exposure', 'wb', 'skin', 'local', 'burn', 'patch')): save(m.copy(), a.suffix)
     for n, v in spec.get('versions', {}).items():
         if n == 'bw' and v: save(mono(m), 'bw')
         elif isinstance(v, list): save(frac(m, v), n)
