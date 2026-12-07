@@ -4,8 +4,13 @@ Usage: python3 -I doctor.py
 Prints Python and Pillow versions, the OS and package manager, and for each optional tool whether it is present.
 For a missing tool it prints what the tool adds and the one install command for this system (the table in
 references/tools.md). Ask the owner before running any of them.
+If PHOTO_EDIT_PYTHON names an interpreter (a venv's python3), it is also checked for cv2 and numpy, which heal.py needs.
 """
-import sys, shutil, platform, importlib.util
+import os, sys, shutil, platform, subprocess, importlib.util
+
+VENV_PY = 'python3 -m venv ~/.venvs/photo && ~/.venvs/photo/bin/pip install opencv-python-headless numpy'
+NIX_PY = ("nix build --impure --expr 'let pkgs = import (builtins.getFlake \"nixpkgs\") {}; in pkgs.python3.withPackages "
+          "(p: [p.opencv4 p.pillow p.numpy])' -o ~/.local/share/pro-photo-edit/python")
 
 TOOLS = [
     ('gmic', 'bin', 'film looks, LUTs (.cube), denoise, dehaze',
@@ -13,7 +18,7 @@ TOOLS = [
     ('darktable-cli', 'bin', 'one hand-made grade applied to a whole set; RAW files',
      {'nix': 'nix shell nixpkgs#darktable', 'brew': 'brew install --cask darktable', 'apt': 'sudo apt install darktable', 'winget': 'winget install darktable.darktable'}),
     ('cv2', 'py', 'automatic line and face finding, inpainting (the fix for objects patch cannot hide)',
-     {'any': 'python3 -m venv ~/.venvs/photo && ~/.venvs/photo/bin/pip install opencv-python-headless'}),
+     {'nix': NIX_PY, 'any': VENV_PY}),
     ('realesrgan-ncnn-vulkan', 'bin', 'AI upscaling',
      {'nix': 'nix shell nixpkgs#realesrgan-ncnn-vulkan', 'any': 'release binary from github.com/xinntao/Real-ESRGAN-ncnn-vulkan'}),
     ('exiftool', 'bin', 'copy dates and camera data between files',
@@ -26,6 +31,22 @@ def manager():
     if shutil.which('nix') and (shutil.which('nixos-version') or shutil.which('nix-env')): return 'nix', 'Linux (nix)'
     if shutil.which('apt'): return 'apt', 'Linux (apt)'
     return 'any', 'Linux'
+
+def check_interpreter(mgr):
+    py = os.environ.get('PHOTO_EDIT_PYTHON')
+    if not py: return
+    if not (os.path.isfile(py) and os.access(py, os.X_OK)):
+        print(f'PHOTO_EDIT_PYTHON={py}: not found or not executable')
+        return
+    env = {k: v for k, v in os.environ.items() if k != 'LD_LIBRARY_PATH'}
+    missing = []
+    for mod in ('cv2', 'numpy'):
+        r = subprocess.run([py, '-I', '-c', f'import {mod}'], capture_output=True, text=True, env=env)
+        print(f'PHOTO_EDIT_PYTHON {mod}: ' + ('present' if r.returncode == 0 else 'missing'))
+        if r.returncode: missing.append(mod)
+    if missing:
+        print('    install: ' + (NIX_PY if mgr == 'nix' else VENV_PY))
+        if mgr == 'nix': print('    run with: env -u LD_LIBRARY_PATH ~/.local/share/pro-photo-edit/python/bin/python3 (a stray LD_LIBRARY_PATH can break the cv2 import)')
 
 def main():
     mgr, osname = manager()
@@ -40,6 +61,7 @@ def main():
         if ok: print(f'{name}: present'); continue
         cmd = cmds.get(mgr) or cmds.get('any') or next(iter(cmds.values()))
         print(f'{name}: missing. Adds: {adds}.\n    install: {cmd}')
+    check_interpreter(mgr)
     print('Nothing was installed. The base scripts need only Python and Pillow.')
 
 main()

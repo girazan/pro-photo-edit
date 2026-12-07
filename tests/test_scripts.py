@@ -326,6 +326,20 @@ class DoctorTests(unittest.TestCase):
         for word in ('Python', 'Pillow', 'gmic', 'darktable-cli', 'cv2', 'realesrgan-ncnn-vulkan', 'exiftool'):
             self.assertIn(word, r.stdout)
 
+    def test_checks_photo_edit_python(self):
+        env = dict(os.environ, PHOTO_EDIT_PYTHON=sys.executable)
+        r = subprocess.run([sys.executable, '-I', str(SCRIPTS / 'doctor.py')], capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('PHOTO_EDIT_PYTHON', r.stdout)
+        self.assertIn('cv2', r.stdout)
+        self.assertIn('numpy', r.stdout)
+
+    def test_photo_edit_python_missing_path(self):
+        env = dict(os.environ, PHOTO_EDIT_PYTHON='/nonexistent/python3')
+        r = subprocess.run([sys.executable, '-I', str(SCRIPTS / 'doctor.py')], capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('not found', r.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()
